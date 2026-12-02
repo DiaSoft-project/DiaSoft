@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proposed Frames in Homer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+/* Sidebar = the proposed frames and their lexical units; main = the chosen word's passages
+   (Greek, literal translation, Murray). Black text on white. Data: consolidation/consolidation.csv */
+:root{--bg:#fff;--ink:#000;--mut:#555;--line:#d6d6d6;--hover:#f2f2f2;
+  --gk:"Gentium Book Plus","Gentium Plus","Palatino Linotype","Times New Roman",serif;
+  --ui:"Noto Sans",system-ui,sans-serif;--mono:ui-monospace,Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5}
+a{color:var(--ink)}button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px 16px}
+.top-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.top h1{font-size:16px;font-weight:600;margin:0}
+.top .back{font-size:13px;margin-right:auto}
+.ctl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.ctl label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{border:0;background:var(--bg);padding:3px 11px;cursor:pointer;font-size:13px}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 16px 64px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow-y:auto;font-size:14px;padding-right:4px}
+.side .fr{font-family:var(--mono);font-size:12px;margin:18px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--ink);overflow-wrap:anywhere}
+.side .fr:first-child{margin-top:0}
+.side a{display:flex;align-items:baseline;gap:8px;text-decoration:none;padding:3px 8px}
+.side a:hover{background:var(--hover)}
+.side .g{font-family:var(--gk);font-size:17px}
+.side .gl{font-size:12px;color:var(--mut);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .n{font-family:var(--mono);font-size:11.5px;color:var(--mut)}
+.side a[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.side a[aria-current="true"] .gl,.side a[aria-current="true"] .n{color:var(--bg)}
+.pick{display:none}
+.main{min-width:0}
+.frame-name{font-family:var(--mono);font-size:13px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:4px 0 6px}
+.head h2{font-family:var(--gk);font-weight:700;font-size:38px;line-height:1.1;margin:0}
+.head .tr{font-size:16px;color:var(--mut)}
+.head .gl{font-family:var(--gk);font-style:italic;font-size:19px}
+.facts{font-size:13.5px;color:var(--mut);margin-bottom:10px}
+.def{font-size:14px;color:var(--mut);max-width:80ch;margin:0 0 18px}
+.def b{color:var(--ink);font-weight:600}
+.related{margin:30px 0 10px;padding-top:10px;border-top:2px solid var(--ink)}
+.related h3{font-size:15px;margin:0 0 4px}.related p{margin:0;color:var(--mut);font-size:13.5px}
+.ex{border:1px solid var(--line);margin-bottom:16px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 16px 0}
+.cite{font-family:var(--mono);font-size:14px;font-weight:600}
+.range{font-family:var(--mono);font-size:12px;color:var(--mut)}
+.use{font-size:13px;border:1px solid var(--line);padding:0 8px}
+.greek{font-family:var(--gk);font-size:19px;line-height:1.65;padding:8px 16px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px}
+.greek .ln{font-family:var(--mono);font-size:11px;color:var(--mut);text-align:right;padding-top:6px}
+.greek .tx{min-width:0;overflow-wrap:anywhere}
+mark{background:none;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.trans{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.trans>div{padding:10px 16px 12px;min-width:0}
+.trans>div+div{border-left:1px solid var(--line)}
+.lbl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:4px}
+.trans .txt{font-family:var(--gk);font-size:17px;line-height:1.55}
+.roles{padding:8px 16px 10px;font-size:13.5px;color:var(--mut);border-top:1px dashed var(--line)}
+.none{color:var(--mut)}
+.src{font-size:12.5px;color:var(--mut);margin-top:28px;max-width:80ch}
+@media (max-width:820px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:12px}
+  .side{display:none}
+  .pick{display:block;width:100%;font-size:15px;padding:8px;border:1px solid var(--ink);background:var(--bg)}
+  .trans{grid-template-columns:minmax(0,1fr)}
+  .trans>div+div{border-left:0;border-top:1px solid var(--line)}
+  .head h2{font-size:32px}.greek{font-size:18px}
+}
+</style></head><body>
+<header class="top"><div class="top-in">
+  <h1>Proposed frames in Homer</h1>
+  <a class="back" href="index.html">← Homeric hospitality clusters</a>
+  <div class="ctl"><label><input type="checkbox" id="show-greek" checked> Show the Greek</label></div>
+  <div class="ctl">Poem <span class="seg" role="group" aria-label="Poem">
+    <button type="button" id="po-all" aria-pressed="true">Both</button>
+    <button type="button" id="po-Odyssey" aria-pressed="false">Odyssey</button>
+    <button type="button" id="po-Iliad" aria-pressed="false">Iliad</button></span></div>
+</div></header>
+<div class="wrap">
+  <nav class="side" id="side" aria-label="Frames and lexical units"></nav>
+  <main class="main" id="main"><p class="none">Loading the passages…</p></main>
+</div>
+<script>
+(() => {
+  "use strict";
+  const CSV = "consolidation/consolidation.csv";
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return n;
+  }
+  function parseCSV(text) {            // RFC 4180: quoted fields may hold commas, quotes and newlines
+    const rows = []; let row = [], f = "", q = false;
+    text = text.replace(/^﻿/, "");
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+      else f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    const [head, ...body] = rows.filter(r => r.length > 1);
+    return body.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || ""])));
+  }
+  const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]+/g, "");
+
+  let FRAMES = [], WORDS = {}, RELATED = {}, showGreek = true, poem = "all";
+
+  function build(rows) {
+    const byFrame = new Map();
+    for (const r of rows) {
+      const related = r.lexical_unit.includes("not a lexical unit");
+      if (!byFrame.has(r.frame)) byFrame.set(r.frame, { label: r.frame, definition: r.frame_definition, words: [] });
+      const fr = byFrame.get(r.frame);
+      const id = slug(r.transliteration);
+      if (related) {
+        const host = fr.words[fr.words.length - 1];
+        (RELATED[host] = RELATED[host] || { row: r, passages: [] }).passages.push(r);
+        continue;
+      }
+      if (!WORDS[id]) { WORDS[id] = { id, frame: fr, row: r, passages: [] }; fr.words.push(id); }
+      WORDS[id].passages.push(r);
+    }
+    FRAMES = [...byFrame.values()];
+  }
+
+  function currentId() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    return WORDS[h] ? h : FRAMES[0].words[0];
+  }
+
+  function greekBlock(s) {
+    const g = el("div", { class: "greek", lang: "grc" });
+    const parts = s.split(/\[(\d+\.\d+)\]\s*/);       // ["", "6.187", "text", "6.188", "text", ...]
+    for (let i = 1; i < parts.length; i += 2) {
+      const tx = el("div", { class: "tx" });
+      for (const bit of parts[i + 1].trim().split(/(«[^»]*»)/)) {
+        if (bit.startsWith("«")) tx.append(el("mark", { text: bit.slice(1, -1) })); else if (bit) tx.append(bit);
+      }
+      g.append(el("div", { class: "ln", text: parts[i] }), tx);
+    }
+    return g;
+  }
+
+  function card(r) {
+    const c = el("article", { class: "ex" });
+    const line = r.citation.replace(/^(Od|Il)\. /, "");
+    c.append(el("div", { class: "ex-head" },
+      el("span", { class: "cite", text: r.citation }),
+      r.sentence_lines && r.sentence_lines !== line ? el("span", { class: "range", text: "sentence " + r.sentence_lines }) : null,
+      el("span", { class: "use", text: r.use_in_context })));
+    if (showGreek) c.append(greekBlock(r.greek_sentence));
+    c.append(el("div", { class: "trans" },
+      el("div", {}, el("div", { class: "lbl", text: "Literal translation" }), el("div", { class: "txt", text: r.literal_translation })),
+      el("div", {}, el("div", { class: "lbl", text: "A. T. Murray" }), el("div", { class: "txt", text: r.murray_translation || "No aligned translation." }))));
+    if (r.who_is_who) c.append(el("div", { class: "roles", text: "Who is who: " + r.who_is_who }));
+    return c;
+  }
+  function passages(list) {
+    const xs = list.filter(r => poem === "all" || r.poem === poem);
+    return xs.length ? xs.map(card) : [el("p", { class: "none", text: "No passage from the " + poem + " for this word." })];
+  }
+
+  function render(scrollTop) {
+    const id = currentId(), w = WORDS[id], r = w.row, f = w.frame;
+    const side = document.getElementById("side"); side.replaceChildren();
+    const pick = el("select", { class: "pick", "aria-label": "Choose a word", onchange: e => { location.hash = e.target.value; } });
+    for (const fr of FRAMES) {
+      side.append(el("div", { class: "fr", text: fr.label }));
+      const og = el("optgroup", { label: fr.label });
+      for (const k of fr.words) {
+        const u = WORDS[k].row;
+        side.append(el("a", { href: "#" + k, "aria-current": k === id ? "true" : "false", title: u.gloss },
+          el("span", { class: "g", text: u.lexical_unit }), el("span", { class: "gl", text: u.gloss }),
+          el("span", { class: "n", text: u.occurrences_total })));
+        og.append(el("option", { value: k, selected: k === id, text: u.lexical_unit + " · " + u.gloss }));
+      }
+      pick.append(og);
+    }
+    const shown = r.passages_shown === r.occurrences_total ? "all passages shown" : r.passages_shown + " passages shown";
+    const out = [pick,
+      el("div", { class: "frame-name", text: f.label }),
+      el("div", { class: "head" }, el("h2", { text: r.lexical_unit }),
+        el("span", { class: "tr", text: r.transliteration + " · " + r.part_of_speech }),
+        el("span", { class: "gl", text: "‘" + r.gloss + "’" })),
+      el("div", { class: "facts", text: r.occurrences_total + " occurrences in Homer (Odyssey " + r.occurrences_odyssey + ", Iliad " + r.occurrences_iliad + ") · " + shown }),
+      el("p", { class: "def" }, el("b", { text: f.label + ": " }), f.definition),
+      ...passages(w.passages)];
+    if (RELATED[id]) {
+      out.push(el("div", { class: "related" }, el("h3", { text: "For comparison: γλήνη ‘eyeball; doll’" }),
+        el("p", { text: "Not a lexical unit of the frame. γλήνη usually means ‘eyeball’; this is its only use as ‘doll’." })));
+      out.push(...passages(RELATED[id].passages));
+    }
+    out.push(el("p", { class: "src" }, "Greek text and line numbers: AGLDT Homer treebanks. Murray: the sentence-level alignment of Homer to A. T. Murray (its Iliad text is partially modernized; an aligned sentence sometimes includes neighbouring lines). Literal translations, labels for each use and the who-is-who notes are by Claude. All passages and translations: ",
+      el("a", { href: CSV, text: "consolidation.csv" }), "."));
+    document.getElementById("main").replaceChildren(...out);
+    if (scrollTop) window.scrollTo(0, 0);
+  }
+
+  window.addEventListener("hashchange", () => render(true));
+  document.getElementById("show-greek").addEventListener("change", e => { showGreek = e.target.checked; render(); });
+  for (const v of ["all", "Odyssey", "Iliad"]) document.getElementById("po-" + v).addEventListener("click", () => {
+    poem = v;
+    for (const k of ["all", "Odyssey", "Iliad"]) document.getElementById("po-" + k).setAttribute("aria-pressed", k === v ? "true" : "false");
+    render();
+  });
+  fetch(CSV).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { build(parseCSV(t)); render(); })
+    .catch(() => document.getElementById("main").replaceChildren(el("p", { class: "none" },
+      "The passages could not be loaded. Open this page through GitHub Pages or a local web server: browsers block reading ",
+      el("a", { href: CSV, text: "consolidation/consolidation.csv" }), " from a page opened directly as a file.")));
+})();
+</script>
+</body></html>

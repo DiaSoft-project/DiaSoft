@@ -46,3 +46,6 @@ hospitality_wordnet_framenet/*/PROMPT.md
 hospitality_wordnet_framenet/*/output/agent_flags.csv
 hospitality_wordnet_framenet/*/*/method_notes.md
 hospitality_wordnet_framenet/*/*/FrameNet/Lemmata/
+
+# Kept locally, not shared: the hospitality pipeline code (in the history before this commit)
+hospitality_wordnet_framenet/pipeline/

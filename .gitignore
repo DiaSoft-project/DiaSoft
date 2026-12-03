@@ -41,7 +41,6 @@ frame_induction/predicate_arguments.csv
 lsj_semantic_search/lsj_social_relations_scores_ex*.csv
 
 # Kept locally, not shared: process records of the agent runs
-hospitality_wordnet_framenet/*/common/run_prompts.md
 hospitality_wordnet_framenet/*/PROMPT.md
 hospitality_wordnet_framenet/*/output/agent_flags.csv
 hospitality_wordnet_framenet/*/*/method_notes.md

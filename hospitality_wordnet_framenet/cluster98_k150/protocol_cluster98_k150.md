@@ -2,7 +2,7 @@
 
 Oct 16, 2026
 
-Model: Claude Opus 5.5 (`claude-opus-5-5`), run in Claude Code.
+Model: Claude Opus 5.5 (`claude-opus-5-5`), high reasoning effort, run in Claude Code.
 
 ## Summary
 
